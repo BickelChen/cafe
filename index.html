@@ -1,0 +1,531 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>輝哥咖啡廳 2024 年度銷售數據儀表板</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 450px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 450px;
+            }
+        }
+        
+        .chart-container-wide {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 450px;
+            max-height: 500px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container-wide {
+                height: 500px;
+            }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-red': '#FF6B6B',
+                        'brand-yellow': '#FFD166',
+                        'brand-green': '#06D6A0',
+                        'brand-blue': '#118AB2',
+                        'brand-darkblue': '#073B4C',
+                        'brand-bg': '#f3f4f6',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-brand-bg text-brand-darkblue">
+
+    <header class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+            <h1 class="text-3xl font-bold leading-tight text-brand-darkblue">
+                輝哥咖啡廳 2024 年度銷售數據儀表板
+            </h1>
+            <p class="mt-2 text-lg text-gray-600">深入解析三家分店的營運表現與顧客行為</p>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        
+        <section id="kpis" class="mb-10">
+            <h2 class="text-2xl font-bold text-brand-darkblue mb-4">2024 年度關鍵績效 (KPI)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col justify-center items-center transform transition-transform duration-300 hover:scale-105">
+                    <span class="text-base font-medium text-brand-blue">年度總銷售杯數</span>
+                    <span class="text-5xl font-extrabold text-brand-darkblue mt-2">224,700</span>
+                    <span class="text-base text-gray-500">杯</span>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col justify-center items-center transform transition-transform duration-300 hover:scale-105">
+                    <span class="text-base font-medium text-brand-red">銷售冠軍分店</span>
+                    <span class="text-5xl font-extrabold text-brand-darkblue mt-2">旗艦店</span>
+                    <span class="text-base text-gray-500">92,890 杯</span>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col justify-center items-center transform transition-transform duration-300 hover:scale-105">
+                    <span class="text-base font-medium text-brand-green">熱銷冠軍產品</span>
+                    <span class="text-4xl font-extrabold text-brand-darkblue mt-2">拿鐵/卡布...</span>
+                    <span class="text-base text-gray-500">75,330 杯</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="annual-trend" class="mb-10 bg-white rounded-2xl shadow-lg p-6 md:p-8">
+            <h2 class="text-2xl font-bold text-brand-darkblue mb-2">年度銷售趨勢</h2>
+            <p class="text-gray-600 mb-6">
+                整體銷售呈現明顯的季節性波動。2 月份受假期影響為年度低谷，隨後從 Q2 開始穩定增長，
+                並在 7 月達到夏季高峰。這主要歸功於冰飲產品的強勢拉動。
+            </p>
+            <div class="chart-container">
+                <canvas id="totalSalesChart"></canvas>
+            </div>
+            <p class="text-sm text-gray-500 mt-4 text-center">
+                圖表 1：2024 年輝哥咖啡廳三家分店的月度總銷售杯數（杯）
+            </p>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-10">
+            <section id="product-mix" class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-brand-darkblue mb-2">核心產品分析</h2>
+                <p class="text-gray-600 mb-6">
+                    「拿鐵/卡布奇諾」是整年度的銷售冠軍，佔總銷量 33.5%。
+                    「濃縮/美式」緊追在後 (31.7%)，這兩項基礎產品構成了營收的核心。
+                    冰萃咖啡 (9.7%) 雖佔比不高，卻是驅動夏季增長的關鍵。
+                </p>
+                <div class="chart-container">
+                    <canvas id="productMixChart"></canvas>
+                </div>
+                <p class="text-sm text-gray-500 mt-4 text-center">
+                    圖表 2：2024 年全品項年度銷售佔比 (%)
+                </p>
+            </section>
+
+            <section id="store-sales" class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-brand-darkblue mb-2">分店績效對比</h2>
+                <p class="text-gray-600 mb-6">
+                    旗艦店憑藉其高人流和全能型服務，貢獻了超過 41% 的總業績。
+                    辦公區店表現穩健，社區店則作為體驗型據點，貢獻了約 25% 的銷量。
+                    三家分店的定位和客群顯然不同。
+                </p>
+                <div class="chart-container">
+                    <canvas id="storeSalesChart"></canvas>
+                </div>
+                <p class="text-sm text-gray-500 mt-4 text-center">
+                    圖表 3：2024 年各分店年度總銷售杯數（杯）
+                </p>
+            </section>
+        </div>
+
+        <section id="store-product-mix" class="mb-10 bg-white rounded-2xl shadow-lg p-6 md:p-8">
+            <h2 class="text-2xl font-bold text-brand-darkblue mb-2">深度客群分析：分店產品組合</h2>
+            <p class="text-gray-600 mb-6">
+                這張圖表揭示了三家分店的顧客偏好差異。「辦公區店」的「濃縮/美式」銷量一枝獨秀，
+                反映了上班族對效率和提神的剛性需求。
+                「旗艦店」在「手沖咖啡」和「冰萃咖啡」上表現最佳，吸引了追求品質的客群。
+                「社區店」則在「風味拿鐵」上表現不俗，顯示其顧客更願意嘗試特色飲品。
+            </p>
+            <div class="chart-container-wide">
+                <canvas id="storeProductMixChart"></canvas>
+            </div>
+            <p class="text-sm text-gray-500 mt-4 text-center">
+                圖表 4：各分店的年度產品銷售組合對比（杯）
+            </p>
+        </section>
+
+        <section id="cold-brew-trend" class="mb-10 bg-white rounded-2xl shadow-lg p-6 md:p-8">
+            <h2 class="text-2xl font-bold text-brand-darkblue mb-2">季節性產品分析：冰萃咖啡</h2>
+            <p class="text-gray-600 mb-6">
+                冰萃咖啡的銷售完美地解釋了 7 月的銷售高峰。
+                從 4 月開始，三家分店的冰萃銷量同步快速增長，並在 7 月達到頂峰。
+                旗艦店是冰萃銷售的絕對主力，其夏季爆發力遠超其他分店，
+                顯示其抓住了夏季消暑的巨大商機。
+            </p>
+            <div class="chart-container-wide">
+                <canvas id="coldBrewTrendChart"></canvas>
+            </div>
+            <p class="text-sm text-gray-500 mt-4 text-center">
+                圖表 5：冰萃咖啡月度銷售趨勢（按分店）
+            </p>
+        </section>
+        
+        <section id="strategy" class="mb-10">
+            <h2 class="text-2xl font-bold text-brand-darkblue mb-4">營運策略總結</h2>
+            <p class="text-gray-600 mb-6">
+                基於數據分析，三家分店應採取差異化的營運策略，以發揮各自的最大潛力。
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-2xl shadow-lg p-6 border-l-8 border-brand-blue">
+                    <h3 class="text-xl font-bold text-brand-blue mb-3">辦公區店：效率為王</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li>推動「美式咖啡訂閱」或快速取餐方案。</li>
+                        <li>優化外帶動線，減少顧客等待時間。</li>
+                        <li>簡化品項，考慮將手沖替換為瓶裝冷萃。</li>
+                    </ul>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg p-6 border-l-8 border-brand-red">
+                    <h3 class="text-xl font-bold text-brand-red mb-3">旗艦店：品質標竿</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li>強化手沖咖啡的專業形象與體驗。</li>
+                        <li>提早部署夏季冰飲行銷，最大化營收。</li>
+                        <li>維持高品質與多樣性，鞏固品牌領導地位。</li>
+                    </ul>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg p-6 border-l-8 border-brand-green">
+                    <h3 class="text-xl font-bold text-brand-green mb-3">社區店：體驗至上</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li>定期推出季節性「風味拿鐵」特調。</li>
+                        <li>舉辦週末手沖分享會，鞏Gα內用客群。</li>
+                        <li>作為新產品（如甜點搭配）的優先測試點。</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-brand-darkblue text-white mt-12">
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 輝哥咖啡廳。本儀表板由 AI 生成，數據為模擬內容。</p>
+        </div>
+    </footer>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            
+            const brandColors = {
+                red: '#FF6B6B',
+                yellow: '#FFD166',
+                green: '#06D6A0',
+                blue: '#118AB2',
+                darkblue: '#073B4C'
+            };
+
+            const allMonths = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+            const productLabels = ['濃縮/美式', '拿鐵/卡布奇諾', '風味拿鐵', '手沖咖啡', '冰萃咖啡'];
+            const storeLabels = ['旗艦店', '辦公區店', '社區店'];
+
+            const mandatoryTooltipCallback = {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            };
+            
+            const processLabel = (label) => {
+                if (typeof label === 'string' && label.length > 16) {
+                    const words = label.split('');
+                    const lines = [];
+                    let currentLine = '';
+                    words.forEach(word => {
+                        if (currentLine.length + word.length <= 16) {
+                            currentLine += word;
+                        } else {
+                            lines.push(currentLine);
+                            currentLine = word;
+                        }
+                    });
+                    lines.push(currentLine);
+                    return lines;
+                }
+                return label;
+            };
+
+            const globalChartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: {
+                        callbacks: mandatoryTooltipCallback,
+                        backgroundColor: '#FFF',
+                        titleColor: brandColors.darkblue,
+                        bodyColor: brandColors.darkblue,
+                        borderColor: '#E2E8F0',
+                        borderWidth: 1,
+                        padding: 10,
+                        titleFont: { weight: 'bold' },
+                        bodyFont: { size: 14 }
+                    },
+                    legend: {
+                        labels: {
+                            color: brandColors.darkblue,
+                            font: {
+                                size: 14,
+                                family: 'Inter, Noto Sans TC, sans-serif'
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: brandColors.darkblue,
+                            font: {
+                                size: 12,
+                                family: 'Inter, Noto Sans TC, sans-serif'
+                            }
+                        },
+                        grid: {
+                            display: false
+                        }
+                    },
+                    y: {
+                        ticks: {
+                            color: brandColors.darkblue,
+                            font: {
+                                size: 12,
+                                family: 'Inter, Noto Sans TC, sans-serif'
+                            }
+                        },
+                        grid: {
+                            color: '#E2E8F0'
+                        },
+                        beginAtZero: true
+                    }
+                }
+            };
+            
+            const dataStore = {
+                totalSalesByMonth: [15650, 14590, 17130, 20950, 20870, 22380, 22290, 21720, 20640, 18770, 17140, 18490],
+                annualProductMix: [71260, 75330, 39580, 16800, 21730],
+                annualStoreSales: [92890, 75050, 56160],
+                storeProductMix: {
+                    flagship: [24500, 32800, 16250, 8040, 11300],
+                    office: [32450, 23380, 12430, 2360, 4430],
+                    community: [14310, 19150, 10900, 6400, 6000] 
+                },
+                coldBrewTrend: {
+                    flagship: [300, 250, 450, 800, 1200, 1600, 1800, 1750, 1300, 900, 550, 400],
+                    office: [100, 80, 150, 350, 550, 700, 650, 600, 400, 280, 150, 120],
+                    community: [150, 120, 200, 400, 650, 800, 900, 850, 550, 300, 200, 180]
+                }
+            };
+            
+            const communityColdBrewData = dataStore.coldBrewTrend.community;
+            dataStore.storeProductMix.community[4] = communityColdBrewData.reduce((a, b) => a + b, 0);
+
+
+            createTotalSalesChart();
+            createProductMixChart();
+            createStoreSalesChart();
+            createStoreProductMixChart();
+            createColdBrewTrendChart();
+
+            function createTotalSalesChart() {
+                const ctx = document.getElementById('totalSalesChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: allMonths,
+                        datasets: [{
+                            label: '月度總銷售杯數',
+                            data: dataStore.totalSalesByMonth,
+                            backgroundColor: 'rgba(17, 138, 178, 0.1)',
+                            borderColor: brandColors.blue,
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: globalChartOptions
+                });
+            }
+
+            function createProductMixChart() {
+                const ctx = document.getElementById('productMixChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: productLabels.map(processLabel),
+                        datasets: [{
+                            label: '年度銷售佔比',
+                            data: dataStore.annualProductMix,
+                            backgroundColor: [
+                                brandColors.blue,
+                                brandColors.green,
+                                brandColors.yellow,
+                                brandColors.red,
+                                brandColors.darkblue
+                            ],
+                            borderColor: '#ffffff',
+                            borderWidth: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            tooltip: {
+                                callbacks: mandatoryTooltipCallback,
+                                backgroundColor: '#FFF',
+                                titleColor: brandColors.darkblue,
+                                bodyColor: brandColors.darkblue,
+                                borderColor: '#E2E8F0',
+                                borderWidth: 1,
+                                padding: 10,
+                                titleFont: { weight: 'bold' },
+                                bodyFont: { size: 14 }
+                            },
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: brandColors.darkblue,
+                                    font: {
+                                        size: 14,
+                                        family: 'Inter, Noto Sans TC, sans-serif'
+                                    },
+                                    padding: 20
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function createStoreSalesChart() {
+                const ctx = document.getElementById('storeSalesChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: storeLabels,
+                        datasets: [{
+                            label: '年度總銷售杯數',
+                            data: dataStore.annualStoreSales,
+                            backgroundColor: [
+                                brandColors.red,
+                                brandColors.blue,
+                                brandColors.green,
+                            ],
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        ...globalChartOptions,
+                        plugins: {
+                            ...globalChartOptions.plugins,
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+
+            function createStoreProductMixChart() {
+                const ctx = document.getElementById('storeProductMixChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: productLabels.map(processLabel),
+                        datasets: [
+                            {
+                                label: '旗艦店',
+                                data: dataStore.storeProductMix.flagship,
+                                backgroundColor: brandColors.red,
+                                borderRadius: 6
+                            },
+                            {
+                                label: '辦公區店',
+                                data: dataStore.storeProductMix.office,
+                                backgroundColor: brandColors.blue,
+                                borderRadius: 6
+                            },
+                            {
+                                label: '社區店',
+                                data: dataStore.storeProductMix.community,
+                                backgroundColor: brandColors.green,
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        ...globalChartOptions,
+                        scales: {
+                            ...globalChartOptions.scales,
+                            x: {
+                                ...globalChartOptions.scales.x,
+                                ticks: {
+                                    ...globalChartOptions.scales.x.ticks,
+                                    font: {
+                                        size: 14,
+                                        family: 'Inter, Noto Sans TC, sans-serif'
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function createColdBrewTrendChart() {
+                const ctx = document.getElementById('coldBrewTrendChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: allMonths,
+                        datasets: [
+                            {
+                                label: '旗艦店',
+                                data: dataStore.coldBrewTrend.flagship,
+                                borderColor: brandColors.red,
+                                borderWidth: 3,
+                                fill: false,
+                                tension: 0.4
+                            },
+                            {
+                                label: '辦公區店',
+                                data: dataStore.coldBrewTrend.office,
+                                borderColor: brandColors.blue,
+                                borderWidth: 3,
+                                fill: false,
+                                tension: 0.4
+                            },
+                            {
+                                label: '社區店',
+                                data: dataStore.coldBrewTrend.community,
+                                borderColor: brandColors.green,
+                                borderWidth: 3,
+                                fill: false,
+                                tension: 0.4
+                            }
+                        ]
+                    },
+                    options: globalChartOptions
+                });
+            }
+        });
+    </script>
+</body>
+</html>
