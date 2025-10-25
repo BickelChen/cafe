@@ -1,0 +1,626 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>輝哥咖啡廳 | 2024 互動式銷售報告</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'background': '#FAF3E0',
+                        'card': '#FFFFFF',
+                        'text': '#1E2D2F',
+                        'primary': '#B68973',
+                        'primary-content': '#FAF3E0',
+                        'secondary': '#EABF9F',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-text">
+
+    <!-- 
+        Placeholder Comments:
+        - Chosen Palette: Warm & Welcoming (#FAF3E0, #B68973, #EABF9F, #1E2D2F)
+        - Application Structure Plan: A tab-based SPA dashboard. Users navigate between three main views: '總覽' (Overview), '分店比較' (Store Comparison), and '產品分析' (Product Analysis). The Overview shows high-level KPIs and trends. The 'Store Comparison' view allows users to select a specific store (Flagship, Office, Community) via buttons, which dynamically updates charts and text to show that store's unique profile (its trend, product mix, and report insights). The 'Product Analysis' view works similarly, allowing users to select a product to see its sales trend and which stores sell it most. This tabbed, interactive structure was chosen over a linear report format to empower users to actively explore the data, compare entities directly, and synthesize the report's qualitative insights with quantitative data, fulfilling the goal of easy exploration and understanding.
+        - Visualization & Content Choices:
+            - Overview - KPIs: (Goal: Inform) -> HTML/CSS Big Numbers -> Justification: Immediate high-level stats.
+            - Overview - Monthly Trend: (Report: Seasonality) -> (Goal: Change) -> Line Chart (Chart.js/Canvas) -> Justification: Clearly shows 7-month peak and 2-month trough.
+            - Overview - Product Mix: (Report: Core Products) -> (Goal: Compare/Composition) -> Donut Chart (Chart.js/Canvas) -> Justification: Shows champion/runner-up proportions.
+            - Store Compare - Dynamic Trend: (Report: Store Risk) -> (Goal: Change) -> Line Chart (Chart.js/Canvas) -> Justification: Visualizes store-specific seasonality (e.g., office holiday risk).
+            - Store Compare - Dynamic Mix: (Report: Store Preference) -> (Goal: Compare/Composition) -> Donut Chart (Chart.js/Canvas) -> Justification: Visually confirms report finding (e.g., "Office loves Americano").
+            - Store Compare - Grouped Bar: (Report: Section 2 Table) -> (Goal: Compare) -> Grouped Bar Chart (Chart.js/Canvas) -> Justification: The single best chart to compare all stores across all products side-by-side.
+            - Product Analysis - Dynamic Trend: (Report: Seasonal Item) -> (Goal: Change) -> Line Chart (Chart.js/Canvas) -> Justification: Visually proves "Cold Brew" is the seasonal driver.
+            - Strategy - Cards: (Report: Section 3 Table) -> (Goal: Organize) -> HTML/CSS Grid -> Justification: Presents actionable advice clearly without SVG/Mermaid.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+
+    <div class="min-h-screen flex flex-col">
+        
+        <header class="bg-card shadow-md sticky top-0 z-10">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-4">
+                    <h1 class="text-2xl md:text-3xl font-bold text-primary">輝哥咖啡廳 2024 互動式銷售報告</h1>
+                </div>
+                
+                <nav id="main-nav" class="flex border-b-2 border-gray-200">
+                    <button data-target="section-overview" class="nav-button py-3 px-4 md:px-6 font-semibold text-lg border-b-4 border-primary text-primary">
+                        總覽
+                    </button>
+                    <button data-target="section-store-comparison" class="nav-button py-3 px-4 md:px-6 font-semibold text-lg border-b-4 border-transparent text-gray-500 hover:border-secondary hover:text-text">
+                        分店比較
+                    </button>
+                    <button data-target="section-product-analysis" class="nav-button py-3 px-4 md:px-6 font-semibold text-lg border-b-4 border-transparent text-gray-500 hover:border-secondary hover:text-text">
+                        產品分析
+                    </button>
+                    <button data-target="section-strategy" class="nav-button py-3 px-4 md:px-6 font-semibold text-lg border-b-4 border-transparent text-gray-500 hover:border-secondary hover:text-text">
+                        策略建議
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <main class="flex-grow max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 w-full">
+            
+            <section id="section-overview" class="app-section">
+                <h2 class="text-2xl font-bold mb-4">一、總體銷售趨勢與季節性影響</h2>
+                <p class="text-base text-gray-700 mb-6">
+                    本節概述 2024 年度的整體銷售表現。數據顯示了清晰的季節性波動，並確立了核心產品線。「拿鐵/卡布奇諾」是穩定的銷售冠軍，而「冰萃咖啡」則是推動夏季業績的關鍵。
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-card p-6 rounded-lg shadow-md text-center">
+                        <h3 class="text-lg font-semibold text-primary mb-2">年度總銷售杯數</h3>
+                        <p id="kpi-total-sales" class="text-4xl font-bold text-text">224,700</p>
+                    </div>
+                    <div class="bg-card p-6 rounded-lg shadow-md text-center">
+                        <h3 class="text-lg font-semibold text-primary mb-2">銷售冠軍</h3>
+                        <p id="kpi-top-product" class="text-4xl font-bold text-text">拿鐵/卡布...</p>
+                        <span id="kpi-top-product-qty" class="text-gray-500">75,330 杯</span>
+                    </div>
+                    <div class="bg-card p-6 rounded-lg shadow-md text-center">
+                        <h3 class="text-lg font-semibold text-primary mb-2">銷售高峰月份</h3>
+                        <p id="kpi-peak-month" class="text-4xl font-bold text-text">7月</p>
+                        <span id="kpi-peak-month-qty" class="text-gray-500">22,290 杯</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-card p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-bold text-center mb-4">年度銷售趨勢 (月)</h3>
+                        <p class="text-sm text-gray-600 text-center mb-4">7 月為高峰 (冰萃咖啡驅動)，2 月為低谷 (假期影響)。Q2 (4-6月) 是關鍵增長期。</p>
+                        <div class="chart-container">
+                            <canvas id="overview-trend-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-card p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-bold text-center mb-4">核心產品佔比</h3>
+                        <p class="text-sm text-gray-600 text-center mb-4">拿鐵和美式構成了超過 60% 的銷售基礎。</p>
+                        <div class="chart-container">
+                            <canvas id="overview-mix-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="section-store-comparison" class="app-section hidden">
+                <h2 class="text-2xl font-bold mb-4">二、三家分店客群行為與營運模式比較</h2>
+                <p class="text-base text-gray-700 mb-6">
+                    三家分店的產品銷售結構呈現高度差異化，證明了各自客群的獨特偏好。點擊下方按鈕，探索每家分店的獨特客群畫像和銷售表現。
+                </p>
+                
+                <div id="store-selector" class="flex flex-wrap gap-4 mb-6">
+                    <button data-store="旗艦店" class="store-button px-6 py-2 rounded-lg font-semibold text-lg bg-primary text-primary-content shadow-md">旗艦店</button>
+                    <button data-store="辦公區店" class="store-button px-6 py-2 rounded-lg font-semibold text-lg bg-card text-text shadow-sm">辦公區店</button>
+                    <button data-store="社區店" class="store-button px-6 py-2 rounded-lg font-semibold text-lg bg-card text-text shadow-sm">社區店</button>
+                </div>
+                
+                <div id="store-dynamic-content" class="space-y-6">
+                    <div class="bg-card p-6 rounded-lg shadow-md">
+                        <h3 id="store-dynamic-title" class="text-2xl font-bold text-primary mb-3"></h3>
+                        <p id="store-dynamic-description" class="text-base text-gray-700"></p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-card p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold text-center mb-4">月度銷售趨勢</h4>
+                            <div class="chart-container">
+                                <canvas id="store-trend-chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-card p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold text-center mb-4">產品銷售組合</h4>
+                            <div class="chart-container">
+                                <canvas id="store-mix-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-card p-6 rounded-lg shadow-md mt-6">
+                    <h3 class="text-xl font-bold text-center mb-4">全分店產品結構對比</h3>
+                    <p class="text-sm text-gray-600 text-center mb-4">此圖表最能展現分店的客群差異：「辦公區店」對美式的極度偏好，與「旗艦店」在手沖咖啡上的領先地位。</p>
+                    <div class="chart-container" style="max-width: 900px;">
+                        <canvas id="store-comparison-chart"></canvas>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="section-product-analysis" class="app-section hidden">
+                <h2 class="text-2xl font-bold mb-4">三、核心產品銷售分析</h2>
+                <p class="text-base text-gray-700 mb-6">
+                    深入探討每項核心產品的年度表現。點擊產品按鈕，查看其銷售生命週期以及在各分店的受歡迎程度。
+                </p>
+
+                <div id="product-selector" class="flex flex-wrap gap-4 mb-6">
+                    <button data-product="濃縮/美式" class="product-button px-5 py-2 rounded-lg font-semibold bg-primary text-primary-content shadow-md">濃縮/美式</button>
+                    <button data-product="拿鐵/卡布奇諾" class="product-button px-5 py-2 rounded-lg font-semibold bg-card text-text shadow-sm">拿鐵/卡布奇諾</button>
+                    <button data-product="風味拿鐵" class="product-button px-5 py-2 rounded-lg font-semibold bg-card text-text shadow-sm">風味拿鐵</button>
+                    <button data-product="手沖咖啡" class="product-button px-5 py-2 rounded-lg font-semibold bg-card text-text shadow-sm">手沖咖啡</button>
+                    <button data-product="冰萃咖啡" class="product-button px-5 py-2 rounded-lg font-semibold bg-card text-text shadow-sm">冰萃咖啡</button>
+                </div>
+                
+                <div id="product-dynamic-content" class="space-y-6">
+                    <div class="bg-card p-6 rounded-lg shadow-md">
+                        <h3 id="product-dynamic-title" class="text-2xl font-bold text-primary mb-3"></h3>
+                        <p id="product-dynamic-description" class="text-base text-gray-700"></p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-card p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold text-center mb-4">年度銷售趨勢 (月)</h4>
+                            <div class="chart-container">
+                                <canvas id="product-trend-chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-card p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold text-center mb-4">分店銷售佔比</h4>
+                            <div class="chart-container">
+                                <canvas id="product-store-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="section-strategy" class="app-section hidden">
+                <h2 class="text-2xl font-bold mb-4">四、營運優化與行動建議</h2>
+                <p class="text-base text-gray-700 mb-6">
+                    根據數據分析，我們應採取差異化的營運策略，以強化各分店的優勢並應對潛在風險。
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-card p-6 rounded-lg shadow-md border-l-4 border-primary">
+                        <h3 class="text-xl font-bold text-text mb-3">提高效率 (辦公區店)</h3>
+                        <p class="text-gray-700 mb-2"><strong>行動建議：</strong>推出「美式咖啡訂閱/快速取餐」方案。</p>
+                        <p class="text-gray-700"><strong>預期效益：</strong>增加上班族的回購頻率，減少排隊時間。</p>
+                    </div>
+                    <div class="bg-card p-6 rounded-lg shadow-md border-l-4 border-secondary">
+                        <h3 class="text-xl font-bold text-text mb-3">創造夏季爆發 (旗艦/社區店)</h3>
+                        <p class="text-gray-700 mb-2"><strong>行動建議：</strong>提早在 4 月中旬啟動冰萃咖啡的行銷活動。</p>
+                        <p class="text-gray-700"><strong>預期效益：</strong>最大化利用季節性需求，搶佔市場先機。</p>
+                    </div>
+                    <div class="bg-card p-6 rounded-lg shadow-md border-l-4 border-secondary">
+                        <h3 class="text-xl font-bold text-text mb-3">強化體驗 (社區/旗艦店)</h3>
+                        <p class="text-gray-700 mb-2"><strong>行動建議：</strong>舉辦「週末手沖分享會」或「甜點搭配試吃」活動。</p>
+                        <p class="text-gray-700"><strong>預期效益：</strong>提高客單價和客戶忠誠度，鞏固內用市場。</p>
+                    </div>
+                    <div class="bg-card p-6 rounded-lg shadow-md border-l-4 border-primary">
+                        <h3 class="text-xl font-bold text-text mb-3">應對淡季 (所有分店)</h3>
+                        <p class="text-gray-700 mb-2"><strong>行動建議：</strong>推出「春節/冬季暖心禮盒」或「咖啡豆團購」。</p>
+                        <p class="text-gray-700"><strong>預期效益：</strong>對沖 Q1 的人流低谷風險，增加非飲品收入。</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+        
+        <footer class="bg-card mt-12 py-6 shadow-inner">
+            <p class="text-center text-gray-500">輝哥咖啡廳 | 2024 互動式銷售報告 (模擬數據)</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- Data Store ---
+        const rawData = [
+            { "month": "1月", "store": "旗艦店", "濃縮/美式": 1800, "拿鐵/卡布奇諾": 2500, "風味拿鐵": 1200, "手沖咖啡": 600, "冰萃咖啡": 300 },
+            { "month": "1月", "store": "辦公區店", "濃縮/美式": 2500, "拿鐵/卡布奇諾": 1800, "風味拿鐵": 900, "手沖咖啡": 150, "冰萃咖啡": 100 },
+            { "month": "1月", "store": "社區店", "濃縮/美式": 1000, "拿鐵/卡布奇諾": 1400, "風味拿鐵": 800, "手沖咖啡": 450, "冰萃咖啡": 150 },
+            { "month": "2月", "store": "旗艦店", "濃縮/美式": 1700, "拿鐵/卡布奇諾": 2400, "風味拿鐵": 1150, "手沖咖啡": 550, "冰萃咖啡": 250 },
+            { "month": "2月", "store": "辦公區店", "濃縮/美式": 2300, "拿鐵/卡布奇諾": 1650, "風味拿鐵": 800, "手沖咖啡": 140, "冰萃咖啡": 80 },
+            { "month": "2月", "store": "社區店", "濃縮/美式": 950, "拿鐵/卡布奇諾": 1350, "風味拿鐵": 750, "手沖咖啡": 400, "冰萃咖啡": 120 },
+            { "month": "3月", "store": "旗艦店", "濃縮/美式": 1900, "拿鐵/卡布奇諾": 2650, "風味拿鐵": 1300, "手沖咖啡": 650, "冰萃咖啡": 450 },
+            { "month": "3月", "store": "辦公區店", "濃縮/美式": 2700, "拿鐵/卡布奇諾": 1950, "風味拿鐵": 1000, "手沖咖啡": 180, "冰萃咖啡": 150 },
+            { "month": "3月", "store": "社區店", "濃縮/美式": 1100, "拿鐵/卡布奇諾": 1550, "風味拿鐵": 850, "手沖咖啡": 500, "冰萃咖啡": 200 },
+            { "month": "4月", "store": "旗艦店", "濃縮/美式": 2000, "拿鐵/卡布奇諾": 2800, "風味拿鐵": 1400, "手沖咖啡": 700, "冰萃咖啡": 800 },
+            { "month": "4月", "store": "辦公區店", "濃縮/美式": 2800, "拿鐵/卡布奇諾": 2000, "風味拿鐵": 1100, "手沖咖啡": 200, "冰萃咖啡": 350 },
+            { "month": "4月", "store": "社區店", "濃縮/美式": 1200, "拿鐵/卡布奇諾": 1700, "風味拿鐵": 950, "手沖咖啡": 550, "冰萃咖啡": 400 },
+            { "month": "5月", "store": "旗艦店", "濃縮/美式": 2100, "拿鐵/卡布奇諾": 3000, "風味拿鐵": 1500, "手沖咖啡": 750, "冰萃咖啡": 1200 },
+            { "month": "5月", "store": "辦公區店", "濃縮/美式": 2900, "拿鐵/卡布奇諾": 2100, "風味拿鐵": 1150, "手沖咖啡": 220, "冰萃咖啡": 550 },
+            { "month": "5月", "store": "社區店", "濃縮/美式": 1300, "拿鐵/卡布奇諾": 1850, "風味拿鐵": 1000, "手沖咖啡": 600, "冰萃咖啡": 650 },
+            { "month": "6月", "store": "旗艦店", "濃縮/美式": 2200, "拿鐵/卡布奇諾": 3200, "風味拿鐵": 1600, "手沖咖啡": 780, "冰萃咖啡": 1600 },
+            { "month": "6月", "store": "辦公區店", "濃縮/美式": 3000, "拿鐵/卡布奇諾": 2150, "風味拿鐵": 1200, "手沖咖啡": 230, "冰萃咖啡": 700 },
+            { "month": "6月", "store": "社區店", "濃縮/美式": 1350, "拿鐵/卡布奇諾": 1900, "風味拿鐵": 1050, "手沖咖啡": 620, "冰萃咖啡": 800 },
+            { "month": "7月", "store": "旗艦店", "濃縮/美式": 2300, "拿鐵/卡布奇諾": 3300, "風味拿鐵": 1650, "手沖咖啡": 800, "冰萃咖啡": 1800 },
+            { "month": "7月", "store": "辦公區店", "濃縮/美式": 2600, "拿鐵/卡布奇諾": 1900, "風味拿鐵": 1050, "手沖咖啡": 190, "冰萃咖啡": 650 },
+            { "month": "7月", "store": "社區店", "濃縮/美式": 1400, "拿鐵/卡布奇諾": 2000, "風味拿鐵": 1100, "手沖咖啡": 650, "冰萃咖啡": 900 },
+            { "month": "8月", "store": "旗艦店", "濃縮/美式": 2250, "拿鐵/卡布奇諾": 3250, "風味拿鐵": 1600, "手沖咖啡": 790, "冰萃咖啡": 1750 },
+            { "month": "8月", "store": "辦公區店", "濃縮/美式": 2550, "拿鐵/卡布奇諾": 1850, "風味拿鐵": 1000, "手沖咖啡": 180, "冰萃咖啡": 600 },
+            { "month": "8月", "store": "社區店", "濃縮/美式": 1380, "拿鐵/卡布奇諾": 1950, "風味拿鐵": 1080, "手沖咖啡": 640, "冰萃咖啡": 850 },
+            { "month": "9月", "store": "旗艦店", "濃縮/美式": 2150, "拿鐵/卡布奇諾": 3100, "風味拿鐵": 1550, "手沖咖啡": 770, "冰萃咖啡": 1300 },
+            { "month": "9月", "store": "辦公區店", "濃縮/美式": 2850, "拿鐵/卡布奇諾": 2050, "風味拿鐵": 1150, "手沖咖啡": 210, "冰萃咖啡": 400 },
+            { "month": "9月", "store": "社區店", "濃縮/美式": 1320, "拿鐵/卡布奇諾": 1880, "風味拿鐵": 1020, "手沖咖啡": 610, "冰萃咖啡": 700 },
+            { "month": "10月", "store": "旗艦店", "濃縮/美式": 2050, "拿鐵/卡布奇諾": 2900, "風味拿鐵": 1450, "手沖咖啡": 720, "冰萃咖啡": 750 },
+            { "month": "10月", "store": "辦公區店", "濃縮/美式": 3000, "拿鐵/卡布奇諾": 2100, "風味拿鐵": 1200, "手沖咖啡": 250, "冰萃咖啡": 200 },
+            { "month": "10月", "store": "社區店", "濃縮/美式": 1250, "拿鐵/卡布奇諾": 1750, "風味拿鐵": 980, "手沖咖啡": 580, "冰萃咖啡": 500 },
+            { "month": "11月", "store": "旗艦店", "濃縮/美式": 1900, "拿鐵/卡布奇諾": 2700, "風味拿鐵": 1350, "手沖咖啡": 680, "冰萃咖啡": 400 },
+            { "month": "11月", "store": "辦公區店", "濃縮/美式": 2600, "拿鐵/卡布奇諾": 1900, "風味拿鐵": 1050, "手沖咖啡": 180, "冰萃咖啡": 120 },
+            { "month": "11月", "store": "社區店", "濃縮/美式": 1150, "拿鐵/卡布奇諾": 1600, "風味拿鐵": 900, "手沖咖啡": 520, "冰萃咖啡": 250 },
+            { "month": "12月", "store": "旗艦店", "濃縮/美式": 2000, "拿鐵/卡布奇諾": 2850, "風味拿鐵": 1400, "手沖咖啡": 700, "冰萃咖啡": 450 },
+            { "month": "12月", "store": "辦公區店", "濃縮/美式": 2700, "拿鐵/卡布奇諾": 1950, "風味拿鐵": 1100, "手沖咖啡": 200, "冰萃咖啡": 150 },
+            { "month": "12月", "store": "社區店", "濃縮/美式": 1200, "拿鐵/卡布奇諾": 1700, "風味拿鐵": 950, "手沖咖啡": 550, "冰萃咖啡": 300 }
+        ];
+
+        // --- Configuration & State ---
+        let overviewTrendChart, overviewMixChart, storeTrendChart, storeMixChart, storeComparisonChart, productTrendChart, productStoreChart;
+        
+        const storeDescriptions = {
+            "旗艦店": "位於主要商業區的旗艦店，客群多樣化，對新產品和優質咖啡（如手沖）接受度高。銷售趨勢平穩，但夏季冰萃咖啡帶動了強勁的增長。此店是品牌形象的門面。",
+            "辦公區店": "專注於上班族客群，銷售結構極度偏向快速、功能性的飲品，特別是濃縮/美式。風險在於假期和長假期間的銷售銳減。需要提高效率和速度。",
+            "社區店": "主要服務家庭和居民，客群穩定且忠誠。對風味拿鐵和基礎咖啡的需求均衡，但整體銷量和季節性波動較小。應透過體驗活動強化連結。"
+        };
+        const productDescriptions = {
+            "濃縮/美式": "穩定的核心基石產品，尤其在『辦公區店』需求極高。其年度趨勢波動最小，代表基礎客群的剛性需求。",
+            "拿鐵/卡布奇諾": "全年銷量最高的產品，是所有分店最受歡迎的飲品。銷售趨勢與總體趨勢高度一致，反映了季節性影響。",
+            "風味拿鐵": "銷量穩定且具有中等利潤的產品。在『旗艦店』和『社區店』表現優異，顯示了對休閒客群的吸引力。",
+            "手沖咖啡": "精品和體驗類產品，在『旗艦店』銷量領先，反映了其客群對咖啡文化的追求。應在淡季搭配咖啡豆銷售。",
+            "冰萃咖啡": "極具季節性的產品，從 4 月開始急劇增長，7 月達到頂峰。是夏季業績爆發的關鍵驅動力。"
+        };
+        const productNames = ["濃縮/美式", "拿鐵/卡布奇諾", "風味拿鐵", "手沖咖啡", "冰萃咖啡"];
+        const months = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
+        const storeNames = ["旗艦店", "辦公區店", "社區店"];
+        const colors = {
+            primary: '#B68973', 
+            secondary: '#EABF9F', 
+            text: '#1E2D2F', 
+            background: '#FAF3E0',
+            store: {
+                "旗艦店": 'rgba(182, 137, 115, 1)', // primary
+                "辦公區店": 'rgba(30, 45, 47, 1)',   // dark text
+                "社區店": 'rgba(234, 191, 159, 1)', // secondary
+            }
+        };
+
+        // --- Utility Functions ---
+
+        function aggregateData(data, groupKey, sumKeys) {
+            const result = {};
+            data.forEach(item => {
+                const key = item[groupKey];
+                if (!result[key]) {
+                    result[key] = { [groupKey]: key };
+                    sumKeys.forEach(sumKey => result[key][sumKey] = 0);
+                }
+                sumKeys.forEach(sumKey => {
+                    if (item[sumKey] !== undefined) {
+                        result[key][sumKey] += item[sumKey];
+                    }
+                });
+            });
+            return Object.values(result);
+        }
+
+        // --- KPI Calculation and Update ---
+
+        function updateKPIs(data) {
+            const monthlyTotal = aggregateData(data, 'month', productNames);
+            const totalSales = monthlyTotal.reduce((sum, m) => sum + productNames.reduce((s, p) => s + m[p], 0), 0);
+            document.getElementById('kpi-total-sales').textContent = totalSales.toLocaleString();
+
+            const productTotal = aggregateData(data, 'product', storeNames.map(s => s)); // Group by product (after transformation)
+
+            const allProductSales = {};
+            data.forEach(item => {
+                productNames.forEach(p => {
+                    allProductSales[p] = (allProductSales[p] || 0) + item[p];
+                });
+            });
+
+            const sortedProducts = Object.entries(allProductSales).sort(([, a], [, b]) => b - a);
+            const topProduct = sortedProducts[0];
+            const peakMonthData = monthlyTotal.sort((a, b) => productNames.reduce((s, p) => s + b[p], 0) - productNames.reduce((s, p) => s + a[p], 0))[0];
+            const peakMonthSales = productNames.reduce((s, p) => s + peakMonthData[p], 0);
+
+            document.getElementById('kpi-top-product').textContent = topProduct[0].length > 6 ? topProduct[0].substring(0, 4) + '...' : topProduct[0];
+            document.getElementById('kpi-top-product-qty').textContent = `${topProduct[1].toLocaleString()} 杯`;
+            document.getElementById('kpi-peak-month').textContent = peakMonthData.month;
+            document.getElementById('kpi-peak-month-qty').textContent = `${peakMonthSales.toLocaleString()} 杯`;
+        }
+
+
+        // --- Chart Initialization ---
+
+        function initializeCharts() {
+            // 1. Overview Trend Chart
+            const monthlyData = aggregateData(rawData, 'month', productNames);
+            const totalSalesData = monthlyData.map(m => productNames.reduce((sum, p) => sum + m[p], 0));
+            
+            overviewTrendChart = new Chart(document.getElementById('overview-trend-chart'), {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: '單月總銷售杯數',
+                        data: totalSalesData,
+                        borderColor: colors.primary,
+                        backgroundColor: 'rgba(182, 137, 115, 0.2)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: false, title: { display: true, text: '銷售量 (杯)' } } }
+                }
+            });
+
+            // 2. Overview Mix Chart
+            const productTotals = aggregateData(rawData, 'product', productNames);
+            const productSalesMap = {};
+            rawData.forEach(item => {
+                productNames.forEach(p => {
+                    productSalesMap[p] = (productSalesMap[p] || 0) + item[p];
+                });
+            });
+            const mixLabels = Object.keys(productSalesMap);
+            const mixData = Object.values(productSalesMap);
+            
+            overviewMixChart = new Chart(document.getElementById('overview-mix-chart'), {
+                type: 'doughnut',
+                data: {
+                    labels: mixLabels,
+                    datasets: [{
+                        data: mixData,
+                        backgroundColor: [colors.primary, colors.text, colors.secondary, '#5A6E6F', '#8C785C'],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'right' } }
+                }
+            });
+
+            // 3. Store Comparison Grouped Bar Chart (Fixed chart for Store Comparison tab)
+            const storeProductData = {};
+            storeNames.forEach(store => {
+                storeProductData[store] = {};
+                productNames.forEach(product => {
+                    storeProductData[store][product] = rawData
+                        .filter(d => d.store === store)
+                        .reduce((sum, d) => sum + d[product], 0);
+                });
+            });
+
+            storeComparisonChart = new Chart(document.getElementById('store-comparison-chart'), {
+                type: 'bar',
+                data: {
+                    labels: productNames,
+                    datasets: storeNames.map(store => ({
+                        label: store,
+                        data: productNames.map(p => storeProductData[store][p]),
+                        backgroundColor: colors.store[store],
+                    }))
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: false, title: { display: true, text: '產品項目' } },
+                        y: { stacked: false, title: { display: true, text: '總銷售量 (杯)' } }
+                    },
+                    plugins: { tooltip: { mode: 'index', intersect: false } }
+                }
+            });
+
+            // Initialize Dynamic Charts with placeholders/initial data
+            storeTrendChart = new Chart(document.getElementById('store-trend-chart'), { type: 'line', data: { labels: months, datasets: [] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: false, title: { display: true, text: '銷售量 (杯)' } } } } });
+            storeMixChart = new Chart(document.getElementById('store-mix-chart'), { type: 'doughnut', data: { labels: productNames, datasets: [] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } } });
+            productTrendChart = new Chart(document.getElementById('product-trend-chart'), { type: 'line', data: { labels: months, datasets: [] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: '銷售量 (杯)' } } } } });
+            productStoreChart = new Chart(document.getElementById('product-store-chart'), { type: 'polarArea', data: { labels: storeNames, datasets: [] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } } });
+
+        }
+
+        // --- Interaction Logic (Store Comparison) ---
+        
+        function updateStoreComparison(storeName) {
+            // 1. Update Dynamic Text
+            document.getElementById('store-dynamic-title').textContent = `${storeName} 營運特點分析`;
+            document.getElementById('store-dynamic-description').textContent = storeDescriptions[storeName];
+
+            // 2. Update Trend Chart (Store-specific line chart)
+            const storeMonthlyData = rawData.filter(d => d.store === storeName);
+            const trendData = storeMonthlyData.map(m => productNames.reduce((sum, p) => sum + m[p], 0));
+            
+            storeTrendChart.data.datasets = [{
+                label: `${storeName} 月度總銷售`,
+                data: trendData,
+                borderColor: colors.store[storeName] || colors.primary,
+                backgroundColor: colors.store[storeName] ? colors.store[storeName].replace('1)', '0.3)') : 'rgba(182, 137, 115, 0.3)',
+                fill: true,
+                tension: 0.4
+            }];
+            storeTrendChart.update();
+
+            // 3. Update Product Mix Chart (Store-specific doughnut chart)
+            const storeProductTotal = {};
+            productNames.forEach(p => {
+                storeProductTotal[p] = storeMonthlyData.reduce((sum, d) => sum + d[p], 0);
+            });
+            const mixData = productNames.map(p => storeProductTotal[p]);
+            
+            storeMixChart.data.labels = productNames;
+            storeMixChart.data.datasets = [{
+                data: mixData,
+                backgroundColor: [colors.primary, colors.text, colors.secondary, '#5A6E6F', '#8C785C'],
+                hoverOffset: 4
+            }];
+            storeMixChart.update();
+        }
+
+        // --- Interaction Logic (Product Analysis) ---
+
+        function updateProductAnalysis(productName) {
+            // 1. Update Dynamic Text
+            document.getElementById('product-dynamic-title').textContent = `${productName} 銷售週期與分店表現`;
+            document.getElementById('product-dynamic-description').textContent = productDescriptions[productName];
+
+            // 2. Update Trend Chart (Product-specific line chart)
+            const productMonthlyData = rawData.map(d => d[productName]);
+            const trendData = months.map((month, index) => {
+                return rawData
+                    .filter(d => d.month === month)
+                    .reduce((sum, d) => sum + d[productName], 0);
+            });
+            
+            productTrendChart.data.datasets = [{
+                label: `${productName} 月度總銷售`,
+                data: trendData,
+                borderColor: colors.primary,
+                backgroundColor: colors.primary.replace('1)', '0.3)'),
+                fill: true,
+                tension: 0.4
+            }];
+            productTrendChart.update();
+
+            // 3. Update Store Mix Chart (Product-specific polar area chart)
+            const storeSales = {};
+            storeNames.forEach(store => {
+                storeSales[store] = rawData.filter(d => d.store === store).reduce((sum, d) => sum + d[productName], 0);
+            });
+            const storeData = storeNames.map(s => storeSales[s]);
+
+            productStoreChart.data.labels = storeNames;
+            productStoreChart.data.datasets = [{
+                data: storeData,
+                backgroundColor: storeNames.map(s => colors.store[s].replace('1)', '0.7)')),
+                label: productName
+            }];
+            productStoreChart.update();
+        }
+
+
+        // --- Navigation and Event Handlers ---
+
+        function handleNavigation(targetId) {
+            document.querySelectorAll('.app-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(targetId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-button').forEach(button => {
+                button.classList.remove('border-primary', 'text-primary');
+                button.classList.add('border-transparent', 'text-gray-500', 'hover:border-secondary', 'hover:text-text');
+                if (button.getAttribute('data-target') === targetId) {
+                    button.classList.add('border-primary', 'text-primary');
+                    button.classList.remove('border-transparent', 'text-gray-500', 'hover:border-secondary', 'hover:text-text');
+                }
+            });
+
+            // Trigger initial dynamic loads when switching tabs
+            if (targetId === 'section-store-comparison') {
+                updateStoreComparison('旗艦店');
+            } else if (targetId === 'section-product-analysis') {
+                updateProductAnalysis('濃縮/美式');
+            }
+        }
+
+        function setupEventListeners() {
+            // Main Navigation
+            document.getElementById('main-nav').addEventListener('click', (e) => {
+                if (e.target.classList.contains('nav-button')) {
+                    handleNavigation(e.target.getAttribute('data-target'));
+                }
+            });
+
+            // Store Selector
+            document.getElementById('store-selector').addEventListener('click', (e) => {
+                if (e.target.classList.contains('store-button')) {
+                    const storeName = e.target.getAttribute('data-store');
+                    updateStoreComparison(storeName);
+
+                    document.querySelectorAll('.store-button').forEach(btn => {
+                        btn.classList.remove('bg-primary', 'text-primary-content');
+                        btn.classList.add('bg-card', 'text-text');
+                    });
+                    e.target.classList.add('bg-primary', 'text-primary-content');
+                    e.target.classList.remove('bg-card', 'text-text');
+                }
+            });
+
+            // Product Selector
+            document.getElementById('product-selector').addEventListener('click', (e) => {
+                if (e.target.classList.contains('product-button')) {
+                    const productName = e.target.getAttribute('data-product');
+                    updateProductAnalysis(productName);
+
+                    document.querySelectorAll('.product-button').forEach(btn => {
+                        btn.classList.remove('bg-primary', 'text-primary-content');
+                        btn.classList.add('bg-card', 'text-text');
+                    });
+                    e.target.classList.add('bg-primary', 'text-primary-content');
+                    e.target.classList.remove('bg-card', 'text-text');
+                }
+            });
+        }
+
+        // --- Main Initialization ---
+
+        window.onload = function() {
+            updateKPIs(rawData); // Update static KPIs
+            initializeCharts();
+            setupEventListeners();
+            
+            // Set initial state for dynamic sections
+            updateStoreComparison('旗艦店');
+            updateProductAnalysis('濃縮/美式');
+            handleNavigation('section-overview'); // Ensure Overview is shown first
+        };
+
+    </script>
+</body>
+</html>
